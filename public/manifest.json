@@ -4,8 +4,8 @@
   "description": "Talk to a random stranger 1-on-1 on Two Strangers BD Live. Free anonymous text chat for Bangladesh & worldwide.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f5f7fb",
-  "theme_color": "#2563eb",
+  "background_color": "#f1f7f4",
+  "theme_color": "#006b4f",
   "icons": [
     {
       "src": "/favicon-48.png",
