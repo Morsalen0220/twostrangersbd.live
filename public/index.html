@@ -100,7 +100,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=6" />
+  <link rel="stylesheet" href="/styles.css?v=7" />
   <link rel="preload" href="/socket.io/socket.io.js" as="script" />
   <!-- ADSENSE_HEAD -->
 </head>
@@ -137,57 +137,101 @@
   <!-- VIEW 1: LANDING CARD -->
   <main id="landingView" class="landing-stage">
     <div class="hero-center">
-      <div class="hero-card">
-        <div class="brand-stack">
-          <svg viewBox="0 0 64 42" width="52" height="34" aria-hidden="true">
-            <rect x="4" y="5" width="28" height="24" rx="12" fill="#2563eb" />
-            <rect x="26" y="13" width="28" height="24" rx="12" fill="#0ea5e9" stroke="var(--card-bg)" stroke-width="2.8" />
-          </svg>
-          <span class="brand-name">Two Strangers BD Live</span>
-        </div>
-
-        <h1 class="hero-title" data-i18n="heroTitle">Talk to a random stranger, instantly.</h1>
-        <p class="hero-sub" data-i18n="heroSub">Text only. Free forever. Zero signup.</p>
-
-        <div class="online-status">
-          <span class="live-dot"></span>
-          <strong id="onlineCount">—</strong>
-          <span data-i18n="strangersOnline">strangers online now</span>
-        </div>
-
-        <div class="cta-split">
-          <button type="button" class="btn-emerald-pill" id="goToSetupBtn" data-i18n="startChatting">Start chatting</button>
-          <button type="button" class="btn-emerald-circle" id="goToSetupArrowBtn" aria-label="Start chatting">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="5" y1="12" x2="19" y2="12"></line>
-              <polyline points="12 5 19 12 12 19"></polyline>
+      <div class="hero-card hero-split">
+        <div class="hero-left">
+          <div class="brand-stack">
+            <svg viewBox="0 0 64 42" width="52" height="34" aria-hidden="true">
+              <rect x="4" y="5" width="28" height="24" rx="12" fill="#2563eb" />
+              <rect x="26" y="13" width="28" height="24" rx="12" fill="#0ea5e9" stroke="var(--card-bg)" stroke-width="2.8" />
             </svg>
-          </button>
+            <span class="brand-name">Two Strangers BD Live</span>
+          </div>
+
+          <h1 class="hero-title" data-i18n="heroTitle">Talk to a random stranger, instantly.</h1>
+          <p class="hero-sub" data-i18n="heroSub">Text only. Free forever. Zero signup.</p>
+
+          <div class="online-status">
+            <span class="live-dot"></span>
+            <strong id="onlineCount">—</strong>
+            <span data-i18n="strangersOnline">strangers online now</span>
+          </div>
+
+          <div class="cta-split">
+            <button type="button" class="btn-emerald-pill" id="goToSetupBtn" data-i18n="startChatting">Start chatting</button>
+            <button type="button" class="btn-emerald-circle" id="goToSetupArrowBtn" aria-label="Start chatting">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </button>
+          </div>
+
+          <div class="pill-badge-row">
+            <span class="mint-pill">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+              <span data-i18n="zeroHistory">Private &amp; Ephemeral</span>
+            </span>
+          </div>
+
+          <div class="trust-checks">
+            <div class="check-row">
+              <span><i class="ck">✓</i> <span data-i18n="check1">No account needed</span></span>
+              <span><i class="ck">✓</i> <span data-i18n="check2">Temporary chats</span></span>
+            </div>
+            <div class="check-row">
+              <span><i class="ck">✓</i> <span data-i18n="check3">Auto-deleted on exit</span></span>
+            </div>
+          </div>
+
+          <p class="hero-footnote" data-i18n="heroFootnote">
+            Every chat vanishes as soon as you both leave. Reported sessions may be reviewed for community safety. Ages 18+ only.
+          </p>
         </div>
 
-        <div class="pill-badge-row">
-          <span class="mint-pill">
-            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        <!-- Desktop Visual: Animated Dotted World Map -->
+        <div class="hero-map-col" aria-hidden="true">
+          <div class="world-map-stage">
+            <svg class="world-map-svg" viewBox="0 0 420 260" fill="none">
+              <defs>
+                <pattern id="mapDots" x="0" y="0" width="9" height="9" patternUnits="userSpaceOnUse">
+                  <circle cx="2" cy="2" r="1.4" fill="var(--map-dot)" />
+                </pattern>
+              </defs>
+              <g fill="url(#mapDots)">
+                <path d="M24 58 C42 40, 86 38, 110 56 C126 68, 120 96, 102 108 C88 118, 72 115, 62 104 C44 102, 22 86, 24 58 Z" />
+                <path d="M98 132 C116 128, 134 148, 136 174 C138 202, 120 232, 102 230 C88 228, 86 196, 88 168 C90 148, 88 135, 98 132 Z" />
+                <path d="M174 46 C198 34, 246 38, 256 62 C262 78, 242 96, 218 96 C194 96, 168 82, 174 46 Z" />
+                <path d="M182 106 C206 100, 236 112, 244 142 C250 168, 234 214, 212 214 C192 214, 180 176, 176 144 C174 124, 170 110, 182 106 Z" />
+                <path d="M254 46 C296 34, 362 42, 386 72 C398 90, 386 124, 356 138 C326 150, 286 142, 262 122 C244 106, 238 56, 254 46 Z" />
+                <path d="M324 166 C348 158, 382 168, 386 192 C390 212, 366 226, 344 220 C324 214, 312 184, 324 166 Z" />
+              </g>
+              <path class="map-arc arc-1" d="M302 122 Q 204 42, 86 82" />
+              <path class="map-arc arc-2" d="M302 122 Q 254 58, 206 68" />
+              <path class="map-arc arc-3" d="M302 122 Q 332 92, 362 96" />
+              <path class="map-arc arc-4" d="M302 122 Q 326 154, 354 188" />
+              <circle cx="86" cy="82" r="3.5" fill="#0ea5e9" />
+              <circle cx="206" cy="68" r="3.5" fill="#0ea5e9" />
+              <circle cx="362" cy="96" r="3.5" fill="#0ea5e9" />
+              <circle cx="354" cy="188" r="3.5" fill="#0ea5e9" />
+              <circle class="hub-ring" cx="302" cy="122" r="10" fill="none" stroke="#2563eb" stroke-width="2" />
+              <circle cx="302" cy="122" r="4.8" fill="#2563eb" />
             </svg>
-            <span data-i18n="zeroHistory">Private &amp; Ephemeral</span>
-          </span>
-        </div>
 
-        <div class="trust-checks">
-          <div class="check-row">
-            <span><i class="ck">✓</i> <span data-i18n="check1">No account needed</span></span>
-            <span><i class="ck">✓</i> <span data-i18n="check2">Temporary chats</span></span>
-          </div>
-          <div class="check-row">
-            <span><i class="ck">✓</i> <span data-i18n="check3">Auto-deleted on exit</span></span>
+            <div class="map-float-pill map-pill-top">
+              <span class="live-dot-sm"></span>
+              <div>
+                <div class="mfp-title">Connected</div>
+                <div class="mfp-sub" id="livePairTicker">Dhaka ↔ London</div>
+              </div>
+            </div>
+
+            <div class="map-float-pill map-pill-left">Hi from Bangladesh 👋</div>
+            <div class="map-float-pill map-pill-bottom">🔒 Private · Text only</div>
           </div>
         </div>
-
-        <p class="hero-footnote" data-i18n="heroFootnote">
-          Every chat vanishes as soon as you both leave. Reported sessions may be reviewed for community safety. Ages 18+ only.
-        </p>
       </div>
 
       <!-- Ad Slot Ready (add your twostrangersbd.live Adsterra Native Banner here once approved) -->
@@ -356,26 +400,25 @@
         </button>
 
         <div id="chatMenuDropdown" class="chat-dropdown hidden" role="menu">
+          <button type="button" class="drop-item" id="menuBackHome">
+            <span>🏠</span> <span data-i18n="backHome">Back to home</span>
+          </button>
           <button type="button" class="drop-item" id="menuEndChat">
             <span>↪</span> <span data-i18n="endChat">End chat</span>
           </button>
+          <button type="button" class="drop-item" id="menuSaveChat">
+            <span>🔖</span> <span data-i18n="saveChat">Save chat on this device</span>
+          </button>
+          <button type="button" class="drop-item" id="menuOpenSettings">
+            <span>⚙</span> <span data-i18n="settingsTitle">Settings</span>
+          </button>
+          <div class="drop-divider"></div>
           <button type="button" class="drop-item danger" id="menuReport">
             <span>⚑</span> <span data-i18n="reportStranger">Report stranger</span>
           </button>
           <button type="button" class="drop-item danger" id="menuBlock">
             <span>⊘</span> <span data-i18n="blockStranger">Block &amp; skip</span>
           </button>
-          <button type="button" class="drop-item" id="menuSaveChat">
-            <span>🔖</span> <span data-i18n="saveChat">Save chat (.txt)</span>
-          </button>
-          <div class="drop-divider"></div>
-          <button type="button" class="drop-item" id="menuSoundToggle">
-            <span id="menuSoundIcon">🔊</span> <span id="menuSoundLabel">Sound: on</span>
-          </button>
-          <div class="drop-item drop-switch-row" id="menuThemeRow">
-            <span>🌙 <span data-i18n="darkMode">Dark mode</span></span>
-            <span class="toggle-track" id="menuThemeSwitch"><span class="toggle-knob"></span></span>
-          </div>
         </div>
       </div>
     </header>
@@ -481,7 +524,77 @@
     </div>
   </div>
 
+  <!-- SETTINGS BOTTOM SHEET MODAL -->
+  <div id="settingsModal" class="sheet-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="settingsHeading">
+    <div class="sheet-card">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <h2 id="settingsHeading" data-i18n="settingsTitle">Settings</h2>
+        <button type="button" class="modal-close-btn" id="closeSettingsBtn" aria-label="Close">✕</button>
+      </div>
+
+      <div class="theme-seg-row" role="radiogroup" aria-label="Theme">
+        <button type="button" class="theme-seg-btn" data-theme-choice="light">Light</button>
+        <button type="button" class="theme-seg-btn" data-theme-choice="dark">Dark</button>
+        <button type="button" class="theme-seg-btn" data-theme-choice="auto">Auto</button>
+      </div>
+
+      <div class="sheet-section-label">CHAT</div>
+      <div class="sheet-group">
+        <button type="button" class="sheet-row" id="sheetRegionRow">
+          <div class="sheet-row-left">
+            <span class="sheet-ico">🌐</span>
+            <div>
+              <div class="sheet-row-title">Who to meet</div>
+              <div class="sheet-row-sub">From your next chat</div>
+            </div>
+          </div>
+          <span class="sheet-row-val" id="sheetRegionVal">Worldwide ›</span>
+        </button>
+
+        <button type="button" class="sheet-row" id="sheetInterestsRow">
+          <div class="sheet-row-left">
+            <span class="sheet-ico">★</span>
+            <div>
+              <div class="sheet-row-title">Match by interests</div>
+            </div>
+          </div>
+          <span class="sheet-row-val" id="sheetInterestsVal">Off ›</span>
+        </button>
+
+        <div class="sheet-row" id="sheetSoundRow" role="button" tabindex="0">
+          <div class="sheet-row-left">
+            <span class="sheet-ico">🔊</span>
+            <div class="sheet-row-title">Sounds</div>
+          </div>
+          <span class="toggle-track" id="sheetSoundSwitch"><span class="toggle-knob"></span></span>
+        </div>
+      </div>
+
+      <div class="sheet-section-label">MORE</div>
+      <div class="sheet-group">
+        <button type="button" class="sheet-row" id="sheetSaveChatRow">
+          <div class="sheet-row-left">
+            <span class="sheet-ico">🔖</span>
+            <div>
+              <div class="sheet-row-title">Save current chat (.txt)</div>
+              <div class="sheet-row-sub">Only on this device</div>
+            </div>
+          </div>
+          <span class="sheet-row-val">›</span>
+        </button>
+        <a href="/guidelines" target="_blank" class="sheet-row sheet-link">
+          <div class="sheet-row-left">
+            <span class="sheet-ico">❓</span>
+            <div class="sheet-row-title">Help and safety</div>
+          </div>
+          <span class="sheet-row-val">›</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
   <script src="/socket.io/socket.io.js"></script>
-  <script src="/app.js?v=4"></script>
+  <script src="/app.js?v=5"></script>
 </body>
 </html>

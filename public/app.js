@@ -215,14 +215,23 @@
     chatRegionBadge: document.getElementById('chatRegionBadge'),
     chatMenuBtn: document.getElementById('chatMenuBtn'),
     chatMenuDropdown: document.getElementById('chatMenuDropdown'),
+    menuBackHome: document.getElementById('menuBackHome'),
     menuEndChat: document.getElementById('menuEndChat'),
     menuReport: document.getElementById('menuReport'),
     menuBlock: document.getElementById('menuBlock'),
     menuSaveChat: document.getElementById('menuSaveChat'),
-    menuSoundToggle: document.getElementById('menuSoundToggle'),
-    menuSoundIcon: document.getElementById('menuSoundIcon'),
-    menuSoundLabel: document.getElementById('menuSoundLabel'),
-    menuThemeRow: document.getElementById('menuThemeRow'),
+    menuOpenSettings: document.getElementById('menuOpenSettings'),
+    settingsModal: document.getElementById('settingsModal'),
+    closeSettingsBtn: document.getElementById('closeSettingsBtn'),
+    themeSegBtns: document.querySelectorAll('.theme-seg-btn'),
+    sheetRegionRow: document.getElementById('sheetRegionRow'),
+    sheetRegionVal: document.getElementById('sheetRegionVal'),
+    sheetInterestsRow: document.getElementById('sheetInterestsRow'),
+    sheetInterestsVal: document.getElementById('sheetInterestsVal'),
+    sheetSoundRow: document.getElementById('sheetSoundRow'),
+    sheetSoundSwitch: document.getElementById('sheetSoundSwitch'),
+    sheetSaveChatRow: document.getElementById('sheetSaveChatRow'),
+    livePairTicker: document.getElementById('livePairTicker'),
 
     chatBody: document.getElementById('chatBody'),
     searchingState: document.getElementById('searchingState'),
@@ -290,14 +299,36 @@
     el.sunIcon.classList.toggle('hidden', theme === 'light');
     el.moonIcon.classList.toggle('hidden', theme === 'dark');
     localStorage.setItem('tsbd_theme', theme);
+    localStorage.setItem('tslive_theme_mode', themeMode);
+    el.themeSegBtns.forEach((b) => {
+      b.classList.toggle('active', b.getAttribute('data-theme-choice') === themeMode);
+    });
+  }
+
+  let themeMode = localStorage.getItem('tslive_theme_mode') || (theme === 'dark' ? 'dark' : 'light');
+
+  function applyThemeMode(mode) {
+    themeMode = mode;
+    theme =
+      mode === 'auto'
+        ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+        : mode;
+    applyTheme();
   }
 
   function applySoundUI() {
-    el.menuSoundIcon.textContent = soundEnabled ? '🔊' : '🔇';
-    el.menuSoundLabel.textContent = soundEnabled
-      ? (lang === 'bn' ? 'সাউন্ড: চালু' : 'Sound: on')
-      : (lang === 'bn' ? 'সাউন্ড: বন্ধ' : 'Sound: off');
+    if (el.sheetSoundSwitch) el.sheetSoundSwitch.classList.toggle('on', soundEnabled);
     localStorage.setItem('tsbd_sound', String(soundEnabled));
+  }
+
+  function syncSettingsSheet() {
+    if (el.sheetRegionVal) {
+      el.sheetRegionVal.textContent = (selectedRegion === 'bd' ? 'Only Bangladesh' : 'Worldwide') + ' ›';
+    }
+    if (el.sheetInterestsVal) {
+      el.sheetInterestsVal.textContent = (interests.length ? `${interests.length} selected` : 'Off') + ' ›';
+    }
+    applySoundUI();
   }
 
   function updateDynamicStatusText() {
@@ -407,6 +438,18 @@
     scrollToBottom();
   }
 
+  function markLastMyMessageSeen() {
+    el.messagesList.querySelectorAll('.msg-seen').forEach((n) => n.remove());
+    const myRows = el.messagesList.querySelectorAll('.msg-row.me');
+    const last = myRows[myRows.length - 1];
+    if (!last) return;
+    const seen = document.createElement('div');
+    seen.className = 'msg-seen';
+    seen.textContent = 'Seen';
+    last.appendChild(seen);
+  }
+
+  let seenTimer = null;
   function appendMessage(sender, text, timestamp, msgId = null) {
     sessionLog.push(`[${formatTime(timestamp)}] ${sender === 'me' ? 'You' : 'Stranger'}: ${text}`);
     const row = document.createElement('div');
@@ -425,19 +468,53 @@
     row.appendChild(time);
     el.messagesList.appendChild(row);
     pruneOldMessages();
+    if (sender === 'stranger') {
+      markLastMyMessageSeen();
+    } else if (sender === 'me' && chatState === 'connected') {
+      clearTimeout(seenTimer);
+      seenTimer = setTimeout(() => {
+        if (chatState === 'connected') markLastMyMessageSeen();
+      }, 1100);
+    }
     scrollToBottom();
   }
 
   function appendDisconnectedCTA() {
-    const wrap = document.createElement('div');
-    wrap.className = 'disconnected-cta';
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'btn-emerald-pill btn-modal-go';
-    btn.textContent = t('findNewStranger');
-    btn.addEventListener('click', beginMatchmaking);
-    wrap.appendChild(btn);
-    el.messagesList.appendChild(wrap);
+    const card = document.createElement('div');
+    card.className = 'chat-over-card';
+
+    const title = document.createElement('div');
+    title.className = 'chat-over-title';
+    title.textContent = lang === 'bn' ? 'চ্যাট শেষ। নতুন কারো সাথে কথা বলবে?' : 'Chat over. Talk to someone new?';
+
+    const actions = document.createElement('div');
+    actions.className = 'chat-over-actions';
+
+    const homeBtn = document.createElement('button');
+    homeBtn.type = 'button';
+    homeBtn.className = 'btn-soft-pill';
+    homeBtn.textContent = lang === 'bn' ? 'হোম' : 'Home';
+    homeBtn.addEventListener('click', returnToLanding);
+
+    const newBtn = document.createElement('button');
+    newBtn.type = 'button';
+    newBtn.className = 'btn-primary-rect';
+    newBtn.textContent = lang === 'bn' ? 'নতুন চ্যাট' : 'New chat';
+    newBtn.addEventListener('click', beginMatchmaking);
+
+    actions.appendChild(homeBtn);
+    actions.appendChild(newBtn);
+
+    const saveBtn = document.createElement('button');
+    saveBtn.type = 'button';
+    saveBtn.className = 'btn-save-wide';
+    saveBtn.textContent = lang === 'bn' ? '🔖 এই ডিভাইসে চ্যাট সেভ করো' : '🔖 Save chat on this device';
+    saveBtn.addEventListener('click', () => el.menuSaveChat.click());
+
+    card.appendChild(title);
+    card.appendChild(actions);
+    card.appendChild(saveBtn);
+    el.messagesList.appendChild(card);
     scrollToBottom();
   }
 
@@ -717,8 +794,7 @@
     applyLanguage();
   });
   el.themeToggle.addEventListener('click', () => {
-    theme = theme === 'dark' ? 'light' : 'dark';
-    applyTheme();
+    applyThemeMode(theme === 'dark' ? 'light' : 'dark');
   });
 
   // 3-Dot Chat Menu
@@ -734,7 +810,22 @@
     }
   });
 
-  el.menuEndChat.addEventListener('click', returnToLanding);
+  if (el.menuBackHome) el.menuBackHome.addEventListener('click', returnToLanding);
+  el.menuEndChat.addEventListener('click', () => {
+    el.chatMenuDropdown.classList.add('hidden');
+    if (chatState === 'connected') {
+      socket.emit('leave_chat');
+      chatState = 'disconnected';
+      el.typingIndicator.classList.add('hidden');
+      el.statusDot.className = 'status-mini-dot disconnected';
+      setChatInputEnabled(false);
+      updateDynamicStatusText();
+      appendSystemMessage(t('strangerLeft'), 'danger');
+      appendDisconnectedCTA();
+    } else {
+      returnToLanding();
+    }
+  });
   el.menuBlock.addEventListener('click', () => {
     el.chatMenuDropdown.classList.add('hidden');
     beginMatchmaking();
@@ -754,15 +845,63 @@
     a.click();
     URL.revokeObjectURL(url);
   });
-  el.menuSoundToggle.addEventListener('click', () => {
-    soundEnabled = !soundEnabled;
-    applySoundUI();
-    if (soundEnabled) playTone(660, 0.08);
+  if (el.menuOpenSettings) {
+    el.menuOpenSettings.addEventListener('click', () => {
+      el.chatMenuDropdown.classList.add('hidden');
+      syncSettingsSheet();
+      el.settingsModal.classList.remove('hidden');
+    });
+  }
+  if (el.closeSettingsBtn) {
+    el.closeSettingsBtn.addEventListener('click', () => el.settingsModal.classList.add('hidden'));
+  }
+  if (el.settingsModal) {
+    el.settingsModal.addEventListener('click', (e) => {
+      if (e.target === el.settingsModal) el.settingsModal.classList.add('hidden');
+    });
+  }
+  el.themeSegBtns.forEach((btn) => {
+    btn.addEventListener('click', () => applyThemeMode(btn.getAttribute('data-theme-choice')));
   });
-  el.menuThemeRow.addEventListener('click', () => {
-    theme = theme === 'dark' ? 'light' : 'dark';
-    applyTheme();
-  });
+  if (el.sheetRegionRow) {
+    el.sheetRegionRow.addEventListener('click', () => {
+      selectedRegion = selectedRegion === 'bd' ? 'global' : 'bd';
+      el.regionBtns.forEach((b) => b.classList.toggle('active', b.getAttribute('data-region') === selectedRegion));
+      updateDynamicStatusText();
+      syncSettingsSheet();
+    });
+  }
+  if (el.sheetInterestsRow) {
+    el.sheetInterestsRow.addEventListener('click', () => {
+      el.settingsModal.classList.add('hidden');
+      socket.emit('leave_chat');
+      chatState = 'setup';
+      showScreen('setup');
+      el.interestsDrawer.classList.remove('hidden');
+      el.interestInput.focus();
+    });
+  }
+  if (el.sheetSoundRow) {
+    el.sheetSoundRow.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      applySoundUI();
+      if (soundEnabled) playTone(660, 0.08);
+    });
+  }
+  if (el.sheetSaveChatRow) {
+    el.sheetSaveChatRow.addEventListener('click', () => {
+      el.settingsModal.classList.add('hidden');
+      el.menuSaveChat.click();
+    });
+  }
+  if (el.livePairTicker) {
+    const pairs = ['Dhaka ↔ London', 'Chattogram ↔ Toronto', 'Sylhet ↔ Berlin', 'Dhaka ↔ New York', 'Khulna ↔ Tokyo', 'Dhaka ↔ Dubai'];
+    let idx = 0;
+    setInterval(() => {
+      idx = (idx + 1) % pairs.length;
+      el.livePairTicker.textContent = pairs[idx];
+    }, 3600);
+  }
 
   el.cancelSearchBtn.addEventListener('click', () => {
     socket.emit('cancel_search');

@@ -26,6 +26,7 @@
   --shadow-card: 0 14px 38px rgba(15, 23, 42, 0.07), 0 2px 8px rgba(37, 99, 235, 0.05);
   --shadow-pill: 0 8px 26px rgba(15, 23, 42, 0.09), 0 1px 4px rgba(37, 99, 235, 0.06);
   --scrollbar: rgba(37, 99, 235, 0.22);
+  --map-dot: rgba(37, 99, 235, 0.24);
 }
 
 [data-theme="dark"] {
@@ -56,6 +57,7 @@
   --shadow-card: 0 18px 46px rgba(0, 0, 0, 0.55);
   --shadow-pill: 0 12px 32px rgba(0, 0, 0, 0.48);
   --scrollbar: rgba(255, 255, 255, 0.18);
+  --map-dot: rgba(148, 163, 184, 0.24);
 }
 
 * {
@@ -167,6 +169,276 @@ body {
   box-shadow: var(--shadow-card);
   border: 1px solid var(--border);
 }
+
+.hero-card.hero-split {
+  max-width: 900px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  align-items: center;
+  gap: 28px;
+  padding: 28px 32px;
+}
+
+.hero-left { min-width: 0; }
+.hero-map-col { display: flex; align-items: center; justify-content: center; }
+
+.world-map-stage {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  aspect-ratio: 420 / 260;
+}
+
+.world-map-svg { width: 100%; height: 100%; display: block; }
+
+.map-arc {
+  stroke: var(--emerald);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-dasharray: 5 5;
+  opacity: 0.72;
+  animation: dashFlow 9s linear infinite;
+}
+
+.arc-2 { stroke: var(--crimson); animation-duration: 7s; }
+.arc-3 { animation-duration: 11s; }
+.arc-4 { stroke: var(--crimson); animation-duration: 8s; }
+
+@keyframes dashFlow {
+  from { stroke-dashoffset: 60; }
+  to { stroke-dashoffset: 0; }
+}
+
+.hub-ring {
+  transform-origin: 302px 122px;
+  animation: hubPulse 2.4s ease-out infinite;
+}
+
+@keyframes hubPulse {
+  0% { transform: scale(0.7); opacity: 0.9; }
+  100% { transform: scale(2.1); opacity: 0; }
+}
+
+.map-float-pill {
+  position: absolute;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-pill);
+  border-radius: 14px;
+  padding: 7px 12px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--heading);
+  white-space: nowrap;
+}
+
+.map-pill-top {
+  top: 6px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mfp-title { font-size: 0.75rem; font-weight: 800; line-height: 1.15; }
+.mfp-sub { font-size: 0.68rem; font-weight: 600; color: var(--text-muted); }
+
+.map-pill-left { left: 8px; bottom: 44px; }
+.map-pill-bottom { right: 16px; bottom: 8px; border-radius: 999px; font-size: 0.72rem; color: var(--text-muted); }
+
+@media (max-width: 859px) {
+  .hero-card.hero-split {
+    max-width: 460px;
+    grid-template-columns: 1fr;
+    padding: 20px 24px 18px;
+  }
+  .hero-map-col { display: none; }
+}
+
+/* In-chat "Chat over" floating card + Seen status */
+.msg-seen {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--emerald);
+  margin-top: 2px;
+  padding-right: 4px;
+}
+
+.chat-over-card {
+  align-self: center;
+  width: 100%;
+  max-width: 340px;
+  margin: 14px auto 6px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 18px;
+  box-shadow: var(--shadow-card);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.chat-over-title {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--heading);
+}
+
+.chat-over-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.btn-soft-pill {
+  height: 44px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--heading);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-primary-rect {
+  height: 44px;
+  border-radius: 14px;
+  border: none;
+  background: var(--emerald);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-save-wide {
+  height: 42px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--heading);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+/* Settings Bottom Sheet Modal */
+.sheet-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(4px);
+  z-index: 60;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 12px;
+}
+
+.sheet-card {
+  width: 100%;
+  max-width: 440px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 26px;
+  padding: 12px 18px 20px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sheet-handle {
+  width: 40px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--border-strong);
+  margin: 0 auto 2px;
+}
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sheet-head h2 { font-size: 1.15rem; font-weight: 800; color: var(--heading); }
+
+.theme-seg-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--surface-soft);
+}
+
+.theme-seg-btn {
+  height: 36px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.theme-seg-btn.active {
+  background: var(--card-bg);
+  color: var(--emerald);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+
+.sheet-section-label {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.sheet-group {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--surface-soft);
+}
+
+.sheet-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  color: var(--heading);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.sheet-row:last-child { border-bottom: none; }
+.sheet-row-left { display: flex; align-items: center; gap: 11px; }
+.sheet-ico { font-size: 1rem; width: 22px; text-align: center; }
+.sheet-row-title { font-size: 0.88rem; font-weight: 700; color: var(--heading); }
+.sheet-row-sub { font-size: 0.73rem; color: var(--text-muted); }
+.sheet-row-val { font-size: 0.82rem; font-weight: 600; color: var(--text-muted); }
 
 .brand-stack {
   display: flex;
