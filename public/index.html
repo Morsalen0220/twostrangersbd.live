@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>if(location.protocol==='http:'&&location.hostname!=='localhost'&&location.hostname!=='127.0.0.1'){location.replace('https://'+location.host+location.pathname+location.search+location.hash);}</script>
+  <title>Two Strangers BD Live: Free 1-on-1 Random Chat (No Login)</title>
+  <meta name="description" content="Talk to a random stranger 1-on-1 on Two Strangers BD Live. Free anonymous text chat for Bangladesh &amp; worldwide—instant matching, no signup, zero chat logs." />
+  <meta name="keywords" content="two strangers bd live, two strangers bd, twostrangersbd, twostrangersbd.live, two strangers bangladesh, two strangers chat bd, 2 strangers bd, random chat bangladesh, anonymous 1-on-1 text chat, talk to strangers online free, omegle text chat alternative, bangla random chat, free stranger chat no login" />
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="canonical" href="https://twostrangersbd.live/" />
+  <link rel="shortcut icon" href="/favicon.ico" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/manifest.json" />
+
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Two Strangers BD Live" />
+  <meta property="og:url" content="https://twostrangersbd.live/" />
+  <meta property="og:title" content="Two Strangers BD Live: Free 1-on-1 Random Chat (No Login)" />
+  <meta property="og:description" content="Talk to a random stranger 1-on-1 on Two Strangers BD Live. Free anonymous text chat for Bangladesh &amp; worldwide—instant matching, no signup, zero chat logs." />
+  <meta property="og:image" content="https://twostrangersbd.live/og-image.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:locale:alternate" content="bn_BD" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Two Strangers BD Live: Free 1-on-1 Random Chat (No Login)" />
+  <meta name="twitter:description" content="Talk to a random stranger 1-on-1 on Two Strangers BD Live. Free anonymous text chat for Bangladesh &amp; worldwide." />
+  <meta name="twitter:image" content="https://twostrangersbd.live/og-image.png" />
+
+  <!-- Structured Data (JSON-LD) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "name": "Two Strangers BD Live",
+        "alternateName": ["TwoStrangersBD Live", "Two Strangers BD", "TwoStrangersBD", "2 Strangers BD", "Two Strangers Chat BD", "Two Strangers Bangladesh"],
+        "url": "https://twostrangersbd.live/",
+        "inLanguage": ["en", "bn"],
+        "description": "Free anonymous 1-on-1 random text chat for Bangladesh and worldwide. No signup and zero chat logs."
+      },
+      {
+        "@type": "WebApplication",
+        "name": "Two Strangers BD",
+        "alternateName": ["TwoStrengersBD", "TwoStrangersBD", "2 Strangers BD", "Two Strangers BD Website", "Two Strangers Chat BD"],
+        "url": "https://twostrangersbd.live/",
+        "applicationCategory": "SocialNetworkingApplication",
+        "operatingSystem": "All",
+        "inLanguage": ["en", "bn"],
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Is Two Strangers BD free with no signup?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes, Two Strangers BD is 100% free and requires no account, email, or phone number."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Are my chat messages stored anywhere?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. All conversations are ephemeral and deleted immediately when either user leaves."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I chat in Bangla or English?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes, you can chat in Bangla or English and match with people across Bangladesh and worldwide."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css?v=6" />
+  <link rel="preload" href="/socket.io/socket.io.js" as="script" />
+  <!-- ADSENSE_HEAD -->
+</head>
+<body>
+  <!-- Floating Minimal Top-Right Controls (shown on Landing & Before You Start) -->
+  <header class="top-floating" id="topFloating">
+    <button type="button" class="float-btn" id="langToggle" title="Switch Language (EN / বাংলা)">
+      <span id="langLabel">বাংলা</span>
+    </button>
+    <button type="button" class="float-icon-btn" id="themeToggle" title="Toggle Dark/Light Mode" aria-label="Toggle Theme">
+      <svg id="moonIcon" viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"></path>
+      </svg>
+      <svg id="sunIcon" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="5"></circle>
+        <line x1="12" y1="1" x2="12" y2="3"></line>
+        <line x1="12" y1="21" x2="12" y2="23"></line>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+        <line x1="1" y1="12" x2="3" y2="12"></line>
+        <line x1="21" y1="12" x2="23" y2="12"></line>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+      </svg>
+    </button>
+  </header>
+
+  <!-- Quiet Zone Banner -->
+  <div id="quietZoneBanner" class="quiet-banner hidden" role="alert">
+    <span data-i18n="quietZoneMsg">You are temporarily in the Quiet Zone due to reports.</span>
+    <strong id="quietZoneTimer">05:00</strong>
+  </div>
+
+  <!-- VIEW 1: LANDING CARD -->
+  <main id="landingView" class="landing-stage">
+    <div class="hero-center">
+      <div class="hero-card">
+        <div class="brand-stack">
+          <svg viewBox="0 0 64 42" width="52" height="34" aria-hidden="true">
+            <rect x="4" y="5" width="28" height="24" rx="12" fill="#2563eb" />
+            <rect x="26" y="13" width="28" height="24" rx="12" fill="#0ea5e9" stroke="var(--card-bg)" stroke-width="2.8" />
+          </svg>
+          <span class="brand-name">Two Strangers BD Live</span>
+        </div>
+
+        <h1 class="hero-title" data-i18n="heroTitle">Talk to a random stranger, instantly.</h1>
+        <p class="hero-sub" data-i18n="heroSub">Text only. Free forever. Zero signup.</p>
+
+        <div class="online-status">
+          <span class="live-dot"></span>
+          <strong id="onlineCount">—</strong>
+          <span data-i18n="strangersOnline">strangers online now</span>
+        </div>
+
+        <div class="cta-split">
+          <button type="button" class="btn-emerald-pill" id="goToSetupBtn" data-i18n="startChatting">Start chatting</button>
+          <button type="button" class="btn-emerald-circle" id="goToSetupArrowBtn" aria-label="Start chatting">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </button>
+        </div>
+
+        <div class="pill-badge-row">
+          <span class="mint-pill">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <span data-i18n="zeroHistory">Private &amp; Ephemeral</span>
+          </span>
+        </div>
+
+        <div class="trust-checks">
+          <div class="check-row">
+            <span><i class="ck">✓</i> <span data-i18n="check1">No account needed</span></span>
+            <span><i class="ck">✓</i> <span data-i18n="check2">Temporary chats</span></span>
+          </div>
+          <div class="check-row">
+            <span><i class="ck">✓</i> <span data-i18n="check3">Auto-deleted on exit</span></span>
+          </div>
+        </div>
+
+        <p class="hero-footnote" data-i18n="heroFootnote">
+          Every chat vanishes as soon as you both leave. Reported sessions may be reviewed for community safety. Ages 18+ only.
+        </p>
+      </div>
+
+      <!-- Ad Slot Ready (add your twostrangersbd.live Adsterra Native Banner here once approved) -->
+      <div id="homeNativeAdMount" class="native-ad-mount"></div>
+      <div id="homeSlimBannerMount" class="slim-banner-mount"></div>
+
+      <footer class="mini-footer">
+        <a href="/about">About</a> ·
+        <a href="/guidelines">Guidelines</a> ·
+        <a href="/terms">Terms</a> ·
+        <a href="/privacy">Privacy</a> ·
+        <a href="/contact">Contact</a>
+      </footer>
+    </div>
+
+    <!-- Below-the-fold SEO FAQ -->
+    <section class="seo-faq-wrap" aria-labelledby="faqHeading">
+      <div class="seo-card">
+        <h2 id="faqHeading" data-i18n="faqTitle">Frequently Asked Questions</h2>
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary data-i18n="faq1Q">Is Two Strangers BD free with no signup?</summary>
+            <p data-i18n="faq1A">Yes, Two Strangers BD is 100% free and requires no account, email, or phone number.</p>
+          </details>
+          <details class="faq-item">
+            <summary data-i18n="faq2Q">Are my chat messages saved anywhere?</summary>
+            <p data-i18n="faq2A">No. Conversations are ephemeral and deleted immediately when either user leaves.</p>
+          </details>
+          <details class="faq-item">
+            <summary data-i18n="faq3Q">Can I match with Bangladesh or Worldwide users?</summary>
+            <p data-i18n="faq3A">Yes! On the setup screen you can choose Worldwide or Only Bangladesh and optionally add shared interest tags.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- VIEW 2: BEFORE YOU START (NO CAPTCHA, NO INLINE 18+ CHECKBOX) -->
+  <section id="setupView" class="setup-stage hidden">
+    <div class="setup-wrap">
+      <button type="button" class="back-heading" id="backToHomeBtn">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+        <span data-i18n="beforeYouStart">Before you start</span>
+      </button>
+
+      <!-- Rules Card with Pill Tags -->
+      <div class="setup-card rules-card">
+        <div class="rule-row">
+          <span class="rule-tag">AGE 18+</span>
+          <span class="rule-text" data-i18n="r1">You must be 18 or older to chat here.</span>
+        </div>
+        <div class="rule-row">
+          <span class="rule-tag">RESPECT</span>
+          <span class="rule-text" data-i18n="r2">No harassment, threats, bullying, or hate speech.</span>
+        </div>
+        <div class="rule-row">
+          <span class="rule-tag">CLEAN</span>
+          <span class="rule-text" data-i18n="r3">Keep it clean—no explicit or sexual content.</span>
+        </div>
+        <div class="rule-row">
+          <span class="rule-tag">PRIVATE</span>
+          <span class="rule-text" data-i18n="r4">Avoid sharing phone numbers, links, or personal info.</span>
+        </div>
+        <div class="rule-row">
+          <span class="rule-tag">NO SPAM</span>
+          <span class="rule-text" data-i18n="r5">No promotions, scams, or spam links.</span>
+        </div>
+        <div class="rule-row">
+          <span class="rule-tag">REPORT</span>
+          <span class="rule-text" data-i18n="r6">Report rule breakers anytime to keep chats safe.</span>
+        </div>
+      </div>
+
+      <!-- Match Region & Interests Card -->
+      <div class="setup-card match-card">
+        <div class="match-label" data-i18n="whoToMeet">Who do you want to meet?</div>
+        <div class="region-toggle-grid" role="radiogroup" aria-label="Match Region">
+          <button type="button" class="region-pill-btn active" data-region="global">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+            <span data-i18n="regionGlobal">Worldwide</span>
+          </button>
+          <button type="button" class="region-pill-btn" data-region="bd">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+            <span data-i18n="regionBD">Only Bangladesh</span>
+          </button>
+        </div>
+
+        <div class="interests-bar">
+          <div class="interests-top">
+            <div class="interests-title-wrap">
+              <span class="interests-icon">#</span>
+              <div>
+                <div class="interests-title" data-i18n="matchInterests">Match by interests</div>
+                <div class="interests-sub" data-i18n="matchInterestsSub">Meet people who like what you like</div>
+              </div>
+            </div>
+            <button type="button" class="btn-add-mini" id="toggleInterestsBtn" data-i18n="addBtn">Add</button>
+          </div>
+
+          <div id="interestsDrawer" class="interests-drawer hidden">
+            <div class="tags-input-wrap">
+              <div class="tags-list" id="tagsList"></div>
+              <input type="text" id="interestInput" maxlength="24" placeholder="dhaka, cricket, music..." autocomplete="off" />
+            </div>
+            <div class="quick-chips">
+              <button type="button" class="chip" data-tag="dhaka">#dhaka</button>
+              <button type="button" class="chip" data-tag="cricket">#cricket</button>
+              <button type="button" class="chip" data-tag="music">#music</button>
+              <button type="button" class="chip" data-tag="movies">#movies</button>
+              <button type="button" class="chip" data-tag="tech">#tech</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Start Chatting CTA (triggers 18+ popup before matching!) -->
+      <button type="button" class="btn-emerald-pill btn-full btn-with-arrow" id="startFromSetupBtn">
+        <span data-i18n="startChatting">Start chatting</span>
+        <svg class="btn-arrow-anim" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+          <polyline points="12 5 19 12 12 19"></polyline>
+        </svg>
+      </button>
+
+      <!-- Setup Native Banner Mount -->
+      <div id="setupNativeAdMount" class="native-ad-mount setup-ad-mount"></div>
+    </div>
+  </section>
+
+  <!-- VIEW 3: FLOATING PILL CHAT ROOM -->
+  <section id="chatView" class="chat-stage hidden">
+    <div class="chat-main-viewport">
+    <!-- Slim Top Responsive Banner in Chat (320x50 mobile / 728x90 desktop) -->
+    <div id="chatSlimBannerMount" class="slim-banner-mount chat-slim-mount"></div>
+    <!-- Floating Pill Header -->
+    <header class="chat-top-pill">
+      <div class="chat-peer-info">
+        <svg viewBox="0 0 64 42" width="38" height="25" aria-hidden="true">
+          <rect x="4" y="5" width="28" height="24" rx="12" fill="#2563eb" />
+          <rect x="26" y="13" width="28" height="24" rx="12" fill="#0ea5e9" stroke="var(--card-bg)" stroke-width="3" />
+        </svg>
+        <div>
+          <div class="chat-title-row">
+            <span id="chatStatusTitle">Looking for a stranger...</span>
+            <span class="status-mini-dot" id="statusDot"></span>
+          </div>
+          <div class="chat-online-sub">
+            <span class="live-dot-sm"></span>
+            <strong id="chatOnlineCount">—</strong>
+            <span data-i18n="online">online</span>
+            <span id="chatRegionBadge" class="region-tag-sub"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3-Dot Menu -->
+      <div class="menu-anchor">
+        <button type="button" class="dots-btn" id="chatMenuBtn" aria-label="Chat menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+            <circle cx="12" cy="5" r="2"></circle>
+            <circle cx="12" cy="12" r="2"></circle>
+            <circle cx="12" cy="19" r="2"></circle>
+          </svg>
+        </button>
+
+        <div id="chatMenuDropdown" class="chat-dropdown hidden" role="menu">
+          <button type="button" class="drop-item" id="menuEndChat">
+            <span>↪</span> <span data-i18n="endChat">End chat</span>
+          </button>
+          <button type="button" class="drop-item danger" id="menuReport">
+            <span>⚑</span> <span data-i18n="reportStranger">Report stranger</span>
+          </button>
+          <button type="button" class="drop-item danger" id="menuBlock">
+            <span>⊘</span> <span data-i18n="blockStranger">Block &amp; skip</span>
+          </button>
+          <button type="button" class="drop-item" id="menuSaveChat">
+            <span>🔖</span> <span data-i18n="saveChat">Save chat (.txt)</span>
+          </button>
+          <div class="drop-divider"></div>
+          <button type="button" class="drop-item" id="menuSoundToggle">
+            <span id="menuSoundIcon">🔊</span> <span id="menuSoundLabel">Sound: on</span>
+          </button>
+          <div class="drop-item drop-switch-row" id="menuThemeRow">
+            <span>🌙 <span data-i18n="darkMode">Dark mode</span></span>
+            <span class="toggle-track" id="menuThemeSwitch"><span class="toggle-knob"></span></span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Chat Messages / Searching Area -->
+    <div class="chat-scroll-area" id="chatBody">
+      <div id="searchingState" class="searching-center">
+        <div class="twin-loader" aria-hidden="true">
+          <span class="tl-green"></span>
+          <span class="tl-red"></span>
+        </div>
+        <p class="searching-label" data-i18n="lookingForStranger">Looking for someone to chat with...</p>
+        <button type="button" class="btn-cancel-pill" id="cancelSearchBtn" data-i18n="cancel">Cancel</button>
+      </div>
+
+      <div id="messagesList" class="messages-list hidden"></div>
+
+      <div id="typingIndicator" class="typing-pill hidden">
+        <span class="typing-dots"><span></span><span></span><span></span></span>
+        <span data-i18n="strangerTyping">Stranger is typing...</span>
+      </div>
+    </div>
+
+    <!-- Floating Pill Bottom Composer -->
+    <form class="chat-bottom-pill" id="chatForm" autocomplete="off">
+      <button type="button" class="btn-next-pill" id="nextBtn" title="Next stranger (Esc)">
+        <span id="nextBtnText" data-i18n="next">Next</span>
+      </button>
+
+      <div class="composer-input-wrap">
+        <textarea id="messageInput" rows="1" maxlength="1000" placeholder="Type a message" disabled></textarea>
+        <button type="button" class="dice-btn" id="icebreakerBtn" title="Random conversation starter" disabled aria-label="Random conversation starter">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="3.5"></rect>
+            <circle cx="8.5" cy="8.5" r="1.1" fill="currentColor" stroke="none"></circle>
+            <circle cx="15.5" cy="8.5" r="1.1" fill="currentColor" stroke="none"></circle>
+            <circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"></circle>
+            <circle cx="8.5" cy="15.5" r="1.1" fill="currentColor" stroke="none"></circle>
+            <circle cx="15.5" cy="15.5" r="1.1" fill="currentColor" stroke="none"></circle>
+          </svg>
+        </button>
+      </div>
+
+      <button type="submit" class="btn-send-circle" id="sendBtn" disabled aria-label="Send message">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="22" y1="2" x2="11" y2="13"></line>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+        </svg>
+      </button>
+    </form>
+    </div>
+
+    <!-- Subtle Bottom Native Banner Mount (peeks gently below full-height chat) -->
+    <div id="chatNativeAdMount" class="native-ad-mount chat-ad-mount"></div>
+  </section>
+
+  <!-- POPUP MODAL: 18+ Confirmation (shown when clicking Start chatting!) -->
+  <div id="agePopupModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="agePopupTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="agePopupTitle" data-i18n="agePopupTitle">Confirm you are 18+</h2>
+        <button type="button" class="modal-close-btn" id="closeAgePopupBtn" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <label class="age-check-label">
+          <input type="checkbox" id="ageConfirmCheckbox" />
+          <span>
+            <span data-i18n="ageCheckText">I am <strong>18 or older</strong> and agree to the rules,</span>
+            <a href="/terms" target="_blank">Terms</a>
+            <span data-i18n="andWord">and</span>
+            <a href="/privacy" target="_blank">Privacy Policy</a>.
+          </span>
+        </label>
+        <p id="agePopupError" class="age-error hidden" data-i18n="ageError">Please check the box to confirm you are 18 or older.</p>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-cancel-pill" id="cancelAgePopupBtn" data-i18n="cancel">Cancel</button>
+        <button type="button" class="btn-emerald-pill btn-modal-go" id="confirmAgeBtn" data-i18n="continueToChat">Start chatting</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Report Stranger -->
+  <div id="reportModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="reportTitle" data-i18n="reportModalTitle">Report stranger</h2>
+        <button type="button" class="modal-close-btn" id="closeReportBtn" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-sub" data-i18n="reportDesc">Select a reason. This will immediately end your current chat.</p>
+        <div class="report-options">
+          <label class="report-option"><input type="radio" name="reportReason" value="harassment" checked /> <span data-i18n="reasonHarassment">Harassment or hate speech</span></label>
+          <label class="report-option"><input type="radio" name="reportReason" value="nsfw" /> <span data-i18n="reasonNSFW">Sexual / explicit content</span></label>
+          <label class="report-option"><input type="radio" name="reportReason" value="spam" /> <span data-i18n="reasonSpam">Spam or scam links</span></label>
+          <label class="report-option"><input type="radio" name="reportReason" value="underage" /> <span data-i18n="reasonUnderage">Underage user</span></label>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-cancel-pill" id="cancelReportBtn" data-i18n="cancel">Cancel</button>
+        <button type="button" class="btn-danger-pill" id="submitReportBtn" data-i18n="submitReport">Report &amp; leave</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/app.js?v=4"></script>
+</body>
+</html>
