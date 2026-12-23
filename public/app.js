@@ -2,9 +2,12 @@
   const socket = io({
     transports: ['websocket', 'polling'],
     upgrade: true,
-    reconnectionDelay: 500,
+    reconnection: true,
+    reconnectionAttempts: Infinity,
+    reconnectionDelay: 600,
     reconnectionDelayMax: 3000
   });
+  let currentRoomId = null;
 
   const I18N = {
     en: {
@@ -556,6 +559,7 @@
       el.interestInput.value = '';
     }
     resetSkipConfirm();
+    currentRoomId = null;
     partnerCountry = '';
     sessionLog = [];
     el.messagesList.innerHTML = '';
@@ -586,6 +590,7 @@
 
   function returnToLanding() {
     resetSkipConfirm();
+    currentRoomId = null;
     socket.emit('leave_chat');
     chatState = 'lobby';
     showScreen('landing');
@@ -664,19 +669,40 @@
 
   // Socket events
   socket.on('disconnect', () => {
-    if (chatState === 'connected') {
-      chatState = 'disconnected';
+    if (chatState === 'connected' || chatState === 'reconnecting') {
+      chatState = 'reconnecting';
       setChatInputEnabled(false);
-      el.statusDot.className = 'status-mini-dot disconnected';
-      el.chatStatusTitle.textContent = 'Reconnecting...';
+      el.statusDot.className = 'status-mini-dot';
+      el.chatStatusTitle.textContent = lang === 'bn' ? 'রানেক্ট হচ্ছে...' : 'Reconnecting...';
     }
   });
 
   socket.on('connect', () => {
     socket.emit('register_client', { clientKey: myClientKey });
-    if (chatState === 'searching') {
+    if (chatState === 'reconnecting' && currentRoomId) {
+      socket.emit('resume_room', { roomId: currentRoomId, clientKey: myClientKey, region: selectedRegion });
+    } else if (chatState === 'searching') {
       socket.emit('find_stranger', { region: selectedRegion, interests });
     }
+  });
+
+  socket.on('partner_reconnecting', () => {
+    if (chatState !== 'connected') return;
+    chatState = 'reconnecting';
+    setChatInputEnabled(false);
+    el.typingIndicator.classList.add('hidden');
+    el.statusDot.className = 'status-mini-dot';
+    el.chatStatusTitle.textContent = lang === 'bn' ? 'রানেক্ট হচ্ছে...' : 'Reconnecting...';
+  });
+
+  socket.on('room_resumed', (data = {}) => {
+    chatState = 'connected';
+    if (data.roomId) currentRoomId = data.roomId;
+    if (data.partnerCountry) partnerCountry = data.partnerCountry;
+    el.statusDot.className = 'status-mini-dot connected';
+    setChatInputEnabled(true);
+    updateDynamicStatusText();
+    appendSystemMessage(lang === 'bn' ? '✓ আবার কানেক্ট হয়েছে' : '✓ Reconnected', 'accent');
   });
 
   socket.on('stats', (data) => {
@@ -685,6 +711,7 @@
 
   socket.on('matched', (data) => {
     chatState = 'connected';
+    currentRoomId = (data && data.roomId) ? data.roomId : null;
     partnerCountry = (data && data.partnerCountry) ? data.partnerCountry : '';
     resetFriendStateForChat(Boolean(data && data.isFriendChat));
     resetSkipConfirm();
