@@ -73,7 +73,21 @@
 
       async function fetchStats(pin) {
         const r = await fetch('/api/admin/stats', { headers: { 'x-admin-pin': pin }, cache: 'no-store' });
-        if (!r.ok) throw new Error('Invalid PIN');
+        if (r.status === 401 || r.status === 403) {
+          const err = new Error('Invalid PIN');
+          err.code = 401;
+          throw err;
+        }
+        if (r.status === 429) {
+          const err = new Error('Server rate-limited (429). Retrying...');
+          err.code = 429;
+          throw err;
+        }
+        if (!r.ok) {
+          const err = new Error(`Server error (${r.status})`);
+          err.code = r.status;
+          throw err;
+        }
         return r.json();
       }
 
@@ -103,7 +117,15 @@
         lockBtn.classList.remove('hidden');
         render(data);
         clearInterval(pollTimer);
-        pollTimer = setInterval(() => fetchStats(activePin).then(render).catch(lock), 3000);
+        pollTimer = setInterval(() => {
+          if (document.hidden) return;
+          fetchStats(activePin)
+            .then(render)
+            .catch((err) => {
+              if (err && err.code === 401) lock();
+              else document.getElementById('lastUpdated').textContent = err.message || 'Retrying...';
+            });
+        }, 10000);
       }
 
       function lock() {
@@ -120,7 +142,7 @@
       pinForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         try { const d = await fetchStats(pinInput.value.trim()); show(pinInput.value.trim(), d); }
-        catch { pinError.textContent = 'Incorrect PIN.'; pinInput.select(); }
+        catch (err) { pinError.textContent = (err && err.code === 429) ? 'Server rate-limited (429). Please wait a moment and try again.' : 'Incorrect PIN.'; pinInput.select(); }
       });
       lockBtn.addEventListener('click', lock);
       if (activePin) fetchStats(activePin).then((d) => show(activePin, d)).catch(lock);
