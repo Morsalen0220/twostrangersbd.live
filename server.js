@@ -330,16 +330,49 @@ function countryCodeToFlag(code) {
     .replace(/./g, (c) => String.fromCodePoint(127397 + c.charCodeAt(0)));
 }
 
-function getClientCountry(socket) {
-  const raw = String(socket.handshake.headers['cf-ipcountry'] || '').trim().toUpperCase();
+const ipCountryCache = new Map(); // ip -> { country, ts }
+
+function formatCountryCode(code) {
+  const raw = String(code || '').trim().toUpperCase();
   if (!raw || raw.length !== 2 || raw === 'XX' || raw === 'T1') return '';
   try {
-    const name = regionNameDisplay.of(raw);
-    if (!name) return '';
-    return `${countryCodeToFlag(raw)} ${name}`;
+    return regionNameDisplay.of(raw) || raw;
   } catch {
     return raw;
   }
+}
+
+function getClientCountry(socket) {
+  const h = socket.handshake.headers || {};
+  const raw = h['cf-ipcountry'] || h['x-vercel-ip-country'] || h['x-country-code'] || '';
+  return formatCountryCode(raw);
+}
+
+function hydrateCountryByIp(ip, socketId) {
+  const cleanIp = String(ip || '').replace(/^::ffff:/, '').trim();
+  if (!cleanIp || cleanIp === '127.0.0.1' || cleanIp === '::1' || /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(cleanIp)) return;
+  const cached = ipCountryCache.get(cleanIp);
+  if (cached && Date.now() - cached.ts < 24 * 60 * 60 * 1000) {
+    const st = userState.get(socketId);
+    if (st && !st.country && cached.country) st.country = cached.country;
+    return;
+  }
+  if (typeof fetch !== 'function') return;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 3000);
+  fetch(`https://ipwho.is/${encodeURIComponent(cleanIp)}?fields=success,country_code,country`, { signal: controller.signal })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((data) => {
+      if (!data || !data.success) return;
+      const formatted = formatCountryCode(data.country_code) || String(data.country || '').trim();
+      if (!formatted) return;
+      if (ipCountryCache.size > 5000) ipCountryCache.clear();
+      ipCountryCache.set(cleanIp, { country: formatted, ts: Date.now() });
+      const st = userState.get(socketId);
+      if (st && !st.country) st.country = formatted;
+    })
+    .catch(() => {})
+    .finally(() => clearTimeout(timer));
 }
 
 function getClientIp(socket) {
@@ -561,6 +594,10 @@ io.on('connection', (socket) => {
     country: clientCountry,
     clientKey: null
   });
+
+  if (!clientCountry) {
+    hydrateCountryByIp(clientIp, socket.id);
+  }
 
   socket.on('register_client', (payload = {}) => {
     const key = String(payload.clientKey || '').trim().slice(0, 40);
