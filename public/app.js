@@ -331,8 +331,14 @@
     applySoundUI();
   }
 
+  let partnerCountry = '';
+
   function updateDynamicStatusText() {
-    el.chatRegionBadge.textContent = selectedRegion === 'bd' ? '· BD' : '· Global';
+    if (chatState === 'connected' && partnerCountry) {
+      el.chatRegionBadge.textContent = `· ${partnerCountry}`;
+    } else {
+      el.chatRegionBadge.textContent = selectedRegion === 'bd' ? '· BD' : '· Global';
+    }
     if (chatState === 'searching') el.chatStatusTitle.textContent = t('statusSearching');
     else if (chatState === 'connected') {
       el.chatStatusTitle.textContent = t('statusConnected');
@@ -531,6 +537,7 @@
       el.interestInput.value = '';
     }
     resetSkipConfirm();
+    partnerCountry = '';
     sessionLog = [];
     el.messagesList.innerHTML = '';
     el.typingIndicator.classList.add('hidden');
@@ -547,12 +554,14 @@
   }
 
   function requestStartChatting() {
-    if (!ageVerified) {
-      el.ageConfirmCheckbox.checked = false;
-      el.agePopupError.classList.add('hidden');
-      el.agePopupModal.classList.remove('hidden');
+    if (!ageVerified && (!el.ageConfirmCheckbox || !el.ageConfirmCheckbox.checked)) {
+      if (el.agePopupError) el.agePopupError.classList.remove('hidden');
+      if (el.ageConfirmCheckbox) el.ageConfirmCheckbox.focus();
       return;
     }
+    ageVerified = true;
+    sessionStorage.setItem('tsbd_age_ok', 'true');
+    if (el.agePopupError) el.agePopupError.classList.add('hidden');
     beginMatchmaking();
   }
 
@@ -656,6 +665,7 @@
 
   socket.on('matched', (data) => {
     chatState = 'connected';
+    partnerCountry = (data && data.partnerCountry) ? data.partnerCountry : '';
     resetSkipConfirm();
     sessionLog = [];
     el.messagesList.innerHTML = '';
@@ -770,23 +780,19 @@
   // Start chatting from Setup → triggers 18+ popup!
   el.startFromSetupBtn.addEventListener('click', requestStartChatting);
 
-  // 18+ Popup listeners
-  const closeAgePopup = () => el.agePopupModal.classList.add('hidden');
-  el.closeAgePopupBtn.addEventListener('click', closeAgePopup);
-  el.cancelAgePopupBtn.addEventListener('click', closeAgePopup);
-  el.ageConfirmCheckbox.addEventListener('change', () => {
-    if (el.ageConfirmCheckbox.checked) el.agePopupError.classList.add('hidden');
-  });
-  el.confirmAgeBtn.addEventListener('click', () => {
-    if (!el.ageConfirmCheckbox.checked) {
-      el.agePopupError.classList.remove('hidden');
-      return;
-    }
-    ageVerified = true;
-    sessionStorage.setItem('tsbd_age_ok', 'true');
-    closeAgePopup();
-    beginMatchmaking();
-  });
+  // Inline 18+ checkbox listener (no popup)
+  if (el.ageConfirmCheckbox) {
+    if (ageVerified) el.ageConfirmCheckbox.checked = true;
+    el.ageConfirmCheckbox.addEventListener('change', () => {
+      if (el.ageConfirmCheckbox.checked) {
+        ageVerified = true;
+        sessionStorage.setItem('tsbd_age_ok', 'true');
+        if (el.agePopupError) el.agePopupError.classList.add('hidden');
+      } else {
+        ageVerified = false;
+      }
+    });
+  }
 
   // Theme & Language toggles
   el.langToggle.addEventListener('click', () => {

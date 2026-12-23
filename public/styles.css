@@ -691,6 +691,20 @@ body {
   box-shadow: var(--shadow-card);
 }
 
+.age-inline-card {
+  padding: 11px 14px;
+}
+
+.age-inline-card .age-check-label {
+  font-size: 0.84rem;
+  line-height: 1.4;
+}
+
+.age-inline-card .age-error {
+  margin-top: 6px;
+  font-size: 0.78rem;
+}
+
 .rules-card {
   padding: 2px 14px;
 }

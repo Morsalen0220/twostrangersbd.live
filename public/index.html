@@ -101,7 +101,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=8" />
+  <link rel="stylesheet" href="/styles.css?v=9" />
   <link rel="preload" href="/socket.io/socket.io.js" as="script" />
   <!-- ADSENSE_HEAD -->
 </head>
@@ -356,7 +356,21 @@
         </div>
       </div>
 
-      <!-- Start Chatting CTA (triggers 18+ popup before matching!) -->
+      <!-- Inline 18+ Confirmation Card (No Popup) -->
+      <div class="setup-card age-inline-card">
+        <label class="age-check-label">
+          <input type="checkbox" id="ageConfirmCheckbox" />
+          <span>
+            <span data-i18n="ageCheckText">I am <strong>18 or older</strong> and agree to the rules,</span>
+            <a href="/terms" target="_blank">Terms</a>
+            <span data-i18n="andWord">and</span>
+            <a href="/privacy" target="_blank">Privacy Policy</a>.
+          </span>
+        </label>
+        <p id="agePopupError" class="age-error hidden" data-i18n="ageError">Please check the box to confirm you are 18 or older.</p>
+      </div>
+
+      <!-- Start Chatting CTA -->
       <button type="button" class="btn-emerald-pill btn-full btn-with-arrow" id="startFromSetupBtn">
         <span data-i18n="startChatting">Start chatting</span>
         <svg class="btn-arrow-anim" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -482,31 +496,7 @@
     <div id="chatNativeAdMount" class="native-ad-mount chat-ad-mount"></div>
   </section>
 
-  <!-- POPUP MODAL: 18+ Confirmation (shown when clicking Start chatting!) -->
-  <div id="agePopupModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="agePopupTitle">
-    <div class="modal-card">
-      <div class="modal-head">
-        <h2 id="agePopupTitle" data-i18n="agePopupTitle">Confirm you are 18+</h2>
-        <button type="button" class="modal-close-btn" id="closeAgePopupBtn" aria-label="Close">✕</button>
-      </div>
-      <div class="modal-body">
-        <label class="age-check-label">
-          <input type="checkbox" id="ageConfirmCheckbox" />
-          <span>
-            <span data-i18n="ageCheckText">I am <strong>18 or older</strong> and agree to the rules,</span>
-            <a href="/terms" target="_blank">Terms</a>
-            <span data-i18n="andWord">and</span>
-            <a href="/privacy" target="_blank">Privacy Policy</a>.
-          </span>
-        </label>
-        <p id="agePopupError" class="age-error hidden" data-i18n="ageError">Please check the box to confirm you are 18 or older.</p>
-      </div>
-      <div class="modal-foot">
-        <button type="button" class="btn-cancel-pill" id="cancelAgePopupBtn" data-i18n="cancel">Cancel</button>
-        <button type="button" class="btn-emerald-pill btn-modal-go" id="confirmAgeBtn" data-i18n="continueToChat">Start chatting</button>
-      </div>
-    </div>
-  </div>
+  <!-- Hidden fallback modal container removed; 18+ confirmation is inline on Setup -->
 
   <!-- MODAL: Report Stranger -->
   <div id="reportModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
@@ -602,6 +592,6 @@
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
-  <script src="/app.js?v=5"></script>
+  <script src="/app.js?v=6"></script>
 </body>
 </html>

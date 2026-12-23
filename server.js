@@ -321,6 +321,27 @@ const BLOCKED_PATTERNS = [
   /(https?:\/\/[^\s]+){2,}/i
 ];
 
+const regionNameDisplay = new Intl.DisplayNames(['en'], { type: 'region' });
+
+function countryCodeToFlag(code) {
+  if (!code || code.length !== 2) return '';
+  return code
+    .toUpperCase()
+    .replace(/./g, (c) => String.fromCodePoint(127397 + c.charCodeAt(0)));
+}
+
+function getClientCountry(socket) {
+  const raw = String(socket.handshake.headers['cf-ipcountry'] || '').trim().toUpperCase();
+  if (!raw || raw.length !== 2 || raw === 'XX' || raw === 'T1') return '';
+  try {
+    const name = regionNameDisplay.of(raw);
+    if (!name) return '';
+    return `${countryCodeToFlag(raw)} ${name}`;
+  } catch {
+    return raw;
+  }
+}
+
 function getClientIp(socket) {
   const cfIp = socket.handshake.headers['cf-connecting-ip'];
   if (cfIp) return String(cfIp).trim();
@@ -473,8 +494,18 @@ function tryMatch(entry) {
   }
 
   const sharedInterests = getSharedInterests(entry.interests, partner.interests);
-  socketA.emit('matched', { roomId, region: entry.region, sharedInterests });
-  socketB.emit('matched', { roomId, region: partner.region, sharedInterests });
+  socketA.emit('matched', {
+    roomId,
+    region: entry.region,
+    partnerCountry: stateB?.country || '',
+    sharedInterests
+  });
+  socketB.emit('matched', {
+    roomId,
+    region: partner.region,
+    partnerCountry: stateA?.country || '',
+    sharedInterests
+  });
   broadcastStats();
   return true;
 }
@@ -510,6 +541,7 @@ setInterval(() => {
 
 io.on('connection', (socket) => {
   const clientIp = getClientIp(socket);
+  const clientCountry = getClientCountry(socket);
   recordSocketVisit(clientIp);
 
   userState.set(socket.id, {
@@ -520,7 +552,8 @@ io.on('connection', (socket) => {
     interests: [],
     msgTimestamps: [],
     strikes: 0,
-    ip: clientIp
+    ip: clientIp,
+    country: clientCountry
   });
 
   const microStep = 3 + Math.floor(Math.random() * 16);
