@@ -539,6 +539,8 @@ setInterval(() => {
   }
 }, 10 * 60 * 1000);
 
+const onlineByClientKey = new Map(); // clientKey -> socketId
+
 io.on('connection', (socket) => {
   const clientIp = getClientIp(socket);
   const clientCountry = getClientCountry(socket);
@@ -553,7 +555,125 @@ io.on('connection', (socket) => {
     msgTimestamps: [],
     strikes: 0,
     ip: clientIp,
-    country: clientCountry
+    country: clientCountry,
+    clientKey: null
+  });
+
+  socket.on('register_client', (payload = {}) => {
+    const key = String(payload.clientKey || '').trim().slice(0, 40);
+    if (!key) return;
+    const state = userState.get(socket.id);
+    if (!state) return;
+    if (state.clientKey && onlineByClientKey.get(state.clientKey) === socket.id) {
+      onlineByClientKey.delete(state.clientKey);
+    }
+    state.clientKey = key;
+    onlineByClientKey.set(key, socket.id);
+  });
+
+  socket.on('check_friends_online', (payload = {}) => {
+    const keys = Array.isArray(payload.keys) ? payload.keys.slice(0, 100) : [];
+    const online = keys.filter((k) => {
+      const sid = onlineByClientKey.get(String(k));
+      return Boolean(sid && io.sockets.sockets.has(sid));
+    });
+    socket.emit('friends_online_status', { online });
+  });
+
+  socket.on('friend_request', () => {
+    const state = userState.get(socket.id);
+    if (!state || !state.roomId || !state.partnerId) return;
+    const partnerSocket = io.sockets.sockets.get(state.partnerId);
+    if (!partnerSocket) return;
+    partnerSocket.emit('friend_request_received', {
+      fromKey: state.clientKey || socket.id,
+      fromCountry: state.country || ''
+    });
+    socket.emit('friend_request_sent');
+  });
+
+  socket.on('friend_request_accept', () => {
+    const state = userState.get(socket.id);
+    if (!state || !state.roomId || !state.partnerId) return;
+    const partnerState = userState.get(state.partnerId);
+    const partnerSocket = io.sockets.sockets.get(state.partnerId);
+    if (!partnerSocket || !partnerState) return;
+
+    socket.emit('friend_accepted', {
+      friendKey: partnerState.clientKey || state.partnerId,
+      friendCountry: partnerState.country || ''
+    });
+    partnerSocket.emit('friend_accepted', {
+      friendKey: state.clientKey || socket.id,
+      friendCountry: state.country || ''
+    });
+  });
+
+  socket.on('friend_request_decline', () => {
+    const state = userState.get(socket.id);
+    if (!state || !state.roomId || !state.partnerId) return;
+    const partnerSocket = io.sockets.sockets.get(state.partnerId);
+    if (partnerSocket) partnerSocket.emit('friend_declined');
+  });
+
+  socket.on('friend_direct_invite', (payload = {}) => {
+    const targetKey = String(payload.targetKey || '').trim();
+    const state = userState.get(socket.id);
+    if (!targetKey || !state) return;
+    const targetSid = onlineByClientKey.get(targetKey);
+    const targetSocket = targetSid ? io.sockets.sockets.get(targetSid) : null;
+    if (!targetSocket || targetSid === socket.id) {
+      socket.emit('friend_invite_offline', { targetKey });
+      return;
+    }
+    targetSocket.emit('friend_direct_invite_received', {
+      fromKey: state.clientKey || socket.id,
+      fromCountry: state.country || ''
+    });
+    socket.emit('friend_invite_sent', { targetKey });
+  });
+
+  socket.on('friend_direct_accept', (payload = {}) => {
+    const fromKey = String(payload.fromKey || '').trim();
+    const state = userState.get(socket.id);
+    const partnerSid = onlineByClientKey.get(fromKey);
+    const partnerSocket = partnerSid ? io.sockets.sockets.get(partnerSid) : null;
+    const partnerState = partnerSid ? userState.get(partnerSid) : null;
+    if (!state || !partnerSocket || !partnerState || partnerSid === socket.id) {
+      socket.emit('friend_invite_offline', { targetKey: fromKey });
+      return;
+    }
+
+    removeFromQueue(socket.id);
+    removeFromQueue(partnerSid);
+    leaveCurrentRoom(socket.id, true, 'stranger_left');
+    leaveCurrentRoom(partnerSid, true, 'stranger_left');
+
+    const roomId = `friend_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    socket.join(roomId);
+    partnerSocket.join(roomId);
+    activeRooms.set(roomId, { users: [socket.id, partnerSid], createdAt: Date.now() });
+
+    state.roomId = roomId;
+    state.partnerId = partnerSid;
+    partnerState.roomId = roomId;
+    partnerState.partnerId = socket.id;
+
+    socket.emit('matched', {
+      roomId,
+      region: state.region,
+      partnerCountry: partnerState.country || '',
+      sharedInterests: [],
+      isFriendChat: true
+    });
+    partnerSocket.emit('matched', {
+      roomId,
+      region: partnerState.region,
+      partnerCountry: state.country || '',
+      sharedInterests: [],
+      isFriendChat: true
+    });
+    broadcastStats();
   });
 
   const microStep = 3 + Math.floor(Math.random() * 16);
@@ -692,6 +812,10 @@ io.on('connection', (socket) => {
   });
 
   socket.on('disconnect', () => {
+    const state = userState.get(socket.id);
+    if (state && state.clientKey && onlineByClientKey.get(state.clientKey) === socket.id) {
+      onlineByClientKey.delete(state.clientKey);
+    }
     removeFromQueue(socket.id);
     leaveCurrentRoom(socket.id, true, 'stranger_left');
     userState.delete(socket.id);

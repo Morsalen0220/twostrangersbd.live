@@ -231,6 +231,24 @@
     sheetSoundRow: document.getElementById('sheetSoundRow'),
     sheetSoundSwitch: document.getElementById('sheetSoundSwitch'),
     sheetSaveChatRow: document.getElementById('sheetSaveChatRow'),
+    topFriendsBtn: document.getElementById('topFriendsBtn'),
+    addFriendWrap: document.getElementById('addFriendWrap'),
+    addFriendBtn: document.getElementById('addFriendBtn'),
+    friendTooltip: document.getElementById('friendTooltip'),
+    menuFriends: document.getElementById('menuFriends'),
+    friendsModal: document.getElementById('friendsModal'),
+    closeFriendsBtn: document.getElementById('closeFriendsBtn'),
+    friendsCountText: document.getElementById('friendsCountText'),
+    friendsListWrap: document.getElementById('friendsListWrap'),
+    friendsEmptyState: document.getElementById('friendsEmptyState'),
+    myBackupCode: document.getElementById('myBackupCode'),
+    copyBackupCodeBtn: document.getElementById('copyBackupCodeBtn'),
+    restoreCodeInput: document.getElementById('restoreCodeInput'),
+    useBackupCodeBtn: document.getElementById('useBackupCodeBtn'),
+    friendInviteToast: document.getElementById('friendInviteToast'),
+    friendInviteText: document.getElementById('friendInviteText'),
+    declineFriendInviteBtn: document.getElementById('declineFriendInviteBtn'),
+    acceptFriendInviteBtn: document.getElementById('acceptFriendInviteBtn'),
     livePairTicker: document.getElementById('livePairTicker'),
 
     chatBody: document.getElementById('chatBody'),
@@ -482,6 +500,7 @@
         if (chatState === 'connected') markLastMyMessageSeen();
       }, 1100);
     }
+    maybeUnlockFriends();
     scrollToBottom();
   }
 
@@ -654,6 +673,7 @@
   });
 
   socket.on('connect', () => {
+    socket.emit('register_client', { clientKey: myClientKey });
     if (chatState === 'searching') {
       socket.emit('find_stranger', { region: selectedRegion, interests });
     }
@@ -666,6 +686,7 @@
   socket.on('matched', (data) => {
     chatState = 'connected';
     partnerCountry = (data && data.partnerCountry) ? data.partnerCountry : '';
+    resetFriendStateForChat(Boolean(data && data.isFriendChat));
     resetSkipConfirm();
     sessionLog = [];
     el.messagesList.innerHTML = '';
@@ -907,6 +928,271 @@
       idx = (idx + 1) % pairs.length;
       el.livePairTicker.textContent = pairs[idx];
     }, 3600);
+  }
+
+  // ============================================================
+  // REAL-TIME FRIENDS SYSTEM (Unlocks after just 1 message!)
+  // ============================================================
+  function genBackupCode() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const part = () => Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+    return `${part()}-${part()}-${part()}-${part()}`;
+  }
+
+  let myClientKey = localStorage.getItem('tslive_backup_code');
+  if (!myClientKey) {
+    myClientKey = genBackupCode();
+    localStorage.setItem('tslive_backup_code', myClientKey);
+  }
+
+  let friendsList = [];
+  try {
+    friendsList = JSON.parse(localStorage.getItem('tslive_friends') || '[]');
+    if (!Array.isArray(friendsList)) friendsList = [];
+  } catch {
+    friendsList = [];
+  }
+
+  let friendOnlineSet = new Set();
+  let friendUnlockedThisChat = false;
+  let friendReqSentThisChat = false;
+  let isAlreadyFriendChat = false;
+  let tooltipHideTimer = null;
+  let pendingDirectInviteFrom = null;
+
+  function saveFriends() {
+    localStorage.setItem('tslive_friends', JSON.stringify(friendsList));
+  }
+
+  function resetFriendStateForChat(isFriendChat = false) {
+    friendUnlockedThisChat = false;
+    friendReqSentThisChat = false;
+    isAlreadyFriendChat = isFriendChat;
+    clearTimeout(tooltipHideTimer);
+    if (el.addFriendWrap) el.addFriendWrap.classList.add('hidden');
+    if (el.addFriendBtn) el.addFriendBtn.classList.remove('sent');
+    if (el.friendTooltip) el.friendTooltip.classList.add('hidden');
+  }
+
+  function maybeUnlockFriends() {
+    if (chatState !== 'connected' || isAlreadyFriendChat || friendUnlockedThisChat) return;
+    if (sessionLog.length >= 1) {
+      friendUnlockedThisChat = true;
+      if (el.addFriendWrap) el.addFriendWrap.classList.remove('hidden');
+      if (el.friendTooltip) {
+        el.friendTooltip.classList.remove('hidden');
+        clearTimeout(tooltipHideTimer);
+        tooltipHideTimer = setTimeout(() => el.friendTooltip.classList.add('hidden'), 4800);
+      }
+    }
+  }
+
+  function renderFriendsModal() {
+    if (el.myBackupCode) el.myBackupCode.textContent = myClientKey;
+    if (el.friendsCountText) el.friendsCountText.textContent = `${friendsList.length} ${friendsList.length === 1 ? 'friend' : 'friends'}`;
+    if (el.friendsEmptyState) el.friendsEmptyState.classList.toggle('hidden', friendsList.length > 0);
+    if (!el.friendsListWrap) return;
+
+    el.friendsListWrap.innerHTML = '';
+    friendsList.forEach((f) => {
+      const item = document.createElement('div');
+      item.className = 'friend-item';
+      const isOnline = friendOnlineSet.has(f.key);
+
+      const info = document.createElement('div');
+      info.className = 'friend-item-info';
+      const dot = document.createElement('span');
+      dot.className = `friend-status-dot ${isOnline ? 'online' : ''}`;
+      const txt = document.createElement('div');
+      const nm = document.createElement('div');
+      nm.className = 'friend-name';
+      nm.textContent = f.name || 'Stranger Friend';
+      const meta = document.createElement('div');
+      meta.className = 'friend-meta';
+      meta.textContent = `${isOnline ? 'Online now' : 'Offline'}${f.country ? ' · ' + f.country : ''}`;
+      txt.appendChild(nm);
+      txt.appendChild(meta);
+      info.appendChild(dot);
+      info.appendChild(txt);
+
+      const btns = document.createElement('div');
+      btns.className = 'friend-item-btns';
+      const chatBtn = document.createElement('button');
+      chatBtn.type = 'button';
+      chatBtn.className = 'btn-f-chat';
+      chatBtn.textContent = 'Chat';
+      chatBtn.addEventListener('click', () => {
+        socket.emit('friend_direct_invite', { targetKey: f.key });
+        chatBtn.textContent = 'Invited...';
+        setTimeout(() => { chatBtn.textContent = 'Chat'; }, 2500);
+      });
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'btn-f-del';
+      delBtn.textContent = '×';
+      delBtn.title = 'Remove friend';
+      delBtn.addEventListener('click', () => {
+        friendsList = friendsList.filter((x) => x.key !== f.key);
+        saveFriends();
+        renderFriendsModal();
+      });
+      btns.appendChild(chatBtn);
+      btns.appendChild(delBtn);
+
+      item.appendChild(info);
+      item.appendChild(btns);
+      el.friendsListWrap.appendChild(item);
+    });
+  }
+
+  function openFriendsModal() {
+    el.chatMenuDropdown.classList.add('hidden');
+    renderFriendsModal();
+    el.friendsModal.classList.remove('hidden');
+    if (friendsList.length) {
+      socket.emit('check_friends_online', { keys: friendsList.map((f) => f.key) });
+    }
+  }
+
+  if (el.topFriendsBtn) el.topFriendsBtn.addEventListener('click', openFriendsModal);
+  if (el.menuFriends) el.menuFriends.addEventListener('click', openFriendsModal);
+  if (el.closeFriendsBtn) el.closeFriendsBtn.addEventListener('click', () => el.friendsModal.classList.add('hidden'));
+  if (el.friendsModal) {
+    el.friendsModal.addEventListener('click', (e) => {
+      if (e.target === el.friendsModal) el.friendsModal.classList.add('hidden');
+    });
+  }
+
+  if (el.copyBackupCodeBtn) {
+    el.copyBackupCodeBtn.addEventListener('click', () => {
+      navigator.clipboard?.writeText(myClientKey).catch(() => {});
+      el.copyBackupCodeBtn.textContent = 'Copied ✓';
+      setTimeout(() => { el.copyBackupCodeBtn.textContent = 'Copy code'; }, 1800);
+    });
+  }
+
+  if (el.useBackupCodeBtn) {
+    el.useBackupCodeBtn.addEventListener('click', () => {
+      const code = (el.restoreCodeInput.value || '').trim().toUpperCase();
+      if (code.length < 8) return;
+      myClientKey = code;
+      localStorage.setItem('tslive_backup_code', myClientKey);
+      el.restoreCodeInput.value = '';
+      socket.emit('register_client', { clientKey: myClientKey });
+      renderFriendsModal();
+    });
+  }
+
+  if (el.addFriendBtn) {
+    el.addFriendBtn.addEventListener('click', () => {
+      if (chatState !== 'connected' || friendReqSentThisChat) return;
+      friendReqSentThisChat = true;
+      el.addFriendBtn.classList.add('sent');
+      if (el.friendTooltip) el.friendTooltip.classList.add('hidden');
+      socket.emit('friend_request');
+    });
+  }
+
+  socket.on('friend_request_sent', () => {
+    appendSystemMessage('Friend request sent! Waiting for stranger to accept...', 'accent');
+  });
+
+  socket.on('friend_request_received', () => {
+    const card = document.createElement('div');
+    card.className = 'friend-req-card';
+    const title = document.createElement('div');
+    title.className = 'friend-req-title';
+    title.textContent = '👤 Stranger wants to add you as a friend!';
+    const actions = document.createElement('div');
+    actions.className = 'friend-req-actions';
+
+    const decBtn = document.createElement('button');
+    decBtn.type = 'button';
+    decBtn.className = 'btn-soft-pill';
+    decBtn.textContent = 'Decline';
+    decBtn.addEventListener('click', () => {
+      socket.emit('friend_request_decline');
+      card.remove();
+      appendSystemMessage('You declined the friend request.');
+    });
+
+    const accBtn = document.createElement('button');
+    accBtn.type = 'button';
+    accBtn.className = 'btn-primary-rect';
+    accBtn.textContent = 'Accept';
+    accBtn.addEventListener('click', () => {
+      socket.emit('friend_request_accept');
+      card.remove();
+    });
+
+    actions.appendChild(decBtn);
+    actions.appendChild(accBtn);
+    card.appendChild(title);
+    card.appendChild(actions);
+    el.messagesList.appendChild(card);
+    playTone(760, 0.1);
+    scrollToBottom();
+  });
+
+  socket.on('friend_accepted', (data = {}) => {
+    const key = data.friendKey;
+    if (key && !friendsList.some((f) => f.key === key)) {
+      friendsList.unshift({
+        key,
+        name: `Friend #${friendsList.length + 1}`,
+        country: data.friendCountry || '',
+        addedAt: Date.now()
+      });
+      saveFriends();
+    }
+    if (el.addFriendWrap) el.addFriendWrap.classList.add('hidden');
+    appendSystemMessage('🎉 You are now friends! Open Friends from the ⋮ menu anytime.', 'accent');
+    playTone(840, 0.12);
+  });
+
+  socket.on('friend_declined', () => {
+    friendReqSentThisChat = false;
+    if (el.addFriendBtn) el.addFriendBtn.classList.remove('sent');
+    appendSystemMessage('Stranger declined the friend request.', 'warn');
+  });
+
+  socket.on('friends_online_status', (data = {}) => {
+    friendOnlineSet = new Set(Array.isArray(data.online) ? data.online : []);
+    renderFriendsModal();
+  });
+
+  socket.on('friend_invite_offline', () => {
+    alert('This friend is currently offline. Try again when they are online!');
+  });
+
+  socket.on('friend_direct_invite_received', (data = {}) => {
+    pendingDirectInviteFrom = data.fromKey;
+    const match = friendsList.find((f) => f.key === data.fromKey);
+    const label = match ? match.name : 'Your friend';
+    el.friendInviteText.textContent = `💬 ${label} wants to chat with you now!`;
+    el.friendInviteToast.classList.remove('hidden');
+    playTone(780, 0.12);
+  });
+
+  if (el.declineFriendInviteBtn) {
+    el.declineFriendInviteBtn.addEventListener('click', () => {
+      pendingDirectInviteFrom = null;
+      el.friendInviteToast.classList.add('hidden');
+    });
+  }
+  if (el.acceptFriendInviteBtn) {
+    el.acceptFriendInviteBtn.addEventListener('click', () => {
+      el.friendInviteToast.classList.add('hidden');
+      if (el.friendsModal) el.friendsModal.classList.add('hidden');
+      if (pendingDirectInviteFrom) {
+        socket.emit('friend_direct_accept', { fromKey: pendingDirectInviteFrom });
+        pendingDirectInviteFrom = null;
+      }
+    });
+  }
+
+  if (socket.connected) {
+    socket.emit('register_client', { clientKey: myClientKey });
   }
 
   el.cancelSearchBtn.addEventListener('click', () => {
