@@ -1032,9 +1032,35 @@ io.on('connection', (socket) => {
       }
     }
 
-    const messageData = { text, timestamp: now };
+    let replyTo = null;
+    if (payload.replyTo && typeof payload.replyTo === 'object') {
+      const rText = String(payload.replyTo.text || '').trim().slice(0, 140);
+      if (rText) {
+        replyTo = {
+          id: String(payload.replyTo.id || '').slice(0, 40),
+          sender: payload.replyTo.sender === 'me' ? 'stranger' : 'me',
+          text: rText
+        };
+      }
+    }
+
+    const msgId = clientMsgId || `s_${now}_${Math.random().toString(36).slice(2, 6)}`;
+    const messageData = { id: msgId, text, timestamp: now, replyTo };
     partnerSocket.emit('receive_message', messageData);
-    socket.emit('message_ack', { clientMsgId, timestamp: now });
+    socket.emit('message_ack', { clientMsgId: msgId, timestamp: now });
+  });
+
+  const ALLOWED_REACTIONS = new Set(['❤️', '😂', '😮', '👍', '']);
+  socket.on('react_message', (payload = {}) => {
+    const state = userState.get(socket.id);
+    if (!state || !state.roomId || !state.partnerId) return;
+    const msgId = String(payload.msgId || '').trim().slice(0, 48);
+    const emoji = String(payload.emoji || '').trim();
+    if (!msgId || !ALLOWED_REACTIONS.has(emoji)) return;
+    const partnerSocket = io.sockets.sockets.get(state.partnerId);
+    if (partnerSocket) {
+      partnerSocket.emit('message_reaction', { msgId, emoji });
+    }
   });
 
   socket.on('typing', (isTyping) => {

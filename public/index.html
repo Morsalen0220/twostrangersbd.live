@@ -101,7 +101,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=10" />
+  <link rel="stylesheet" href="/styles.css?v=11" />
   <link rel="preload" href="/socket.io/socket.io.js" as="script" />
   <!-- ADSENSE_HEAD -->
 </head>
@@ -432,7 +432,7 @@
           </button>
           <div class="friend-tooltip hidden" id="friendTooltip">
             <strong>Friends unlocked</strong>
-            <span>Tap this icon whenever you feel ready. It stays here until the chat ends.</span>
+            <span>Tap to add friend.</span>
           </div>
         </div>
 
@@ -497,6 +497,16 @@
         <span class="typing-dots"><span></span><span></span><span></span></span>
         <span data-i18n="strangerTyping">Stranger is typing...</span>
       </div>
+    </div>
+
+    <!-- Reply Preview Bar (shown when replying to a message) -->
+    <div id="replyPreviewBar" class="reply-preview-bar hidden">
+      <div class="reply-preview-accent"></div>
+      <div class="reply-preview-body">
+        <div class="reply-preview-who" id="replyPreviewWho">Replying to Stranger</div>
+        <div class="reply-preview-text" id="replyPreviewText"></div>
+      </div>
+      <button type="button" class="reply-preview-close" id="cancelReplyBtn" aria-label="Cancel reply">✕</button>
     </div>
 
     <!-- Floating Pill Bottom Composer -->
@@ -640,7 +650,7 @@
 
       <div id="friendsEmptyState" class="friends-empty">
         <strong>No friends yet.</strong>
-        <p>Start a chat. After just 1 message, tap the <strong>👤+</strong> icon in the header to send a friend request. When they accept, they show up here so you can chat again anytime.</p>
+        <p>Start a chat. After 3 messages, tap the <strong>👤+</strong> icon in the header to send a friend request. When they accept, they show up here so you can chat again anytime.</p>
         <p class="friends-sub-note">Your friends are saved in this browser. Clearing browser data removes them—save your backup code below to restore them anytime.</p>
       </div>
 
@@ -673,6 +683,6 @@
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
-  <script src="/app.js?v=9"></script>
+  <script src="/app.js?v=10"></script>
 </body>
 </html>
