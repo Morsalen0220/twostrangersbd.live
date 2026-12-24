@@ -461,8 +461,8 @@ const activeRooms = new Map();
 const userState = new Map();
 const ipModeration = new Map();
 const reportedIncidents = [];
-const MAX_REPORT_HISTORY = 60;
-const MAX_ROOM_BUFFER_MSGS = 25;
+const MAX_REPORT_HISTORY = 500;
+const MAX_ROOM_BUFFER_MSGS = 200;
 
 const QUIET_ZONE_DURATION_MS = 5 * 60 * 1000;
 const REPORTS_FOR_QUIET_ZONE = 3;
@@ -1029,6 +1029,18 @@ io.on('connection', (socket) => {
         createAutoReport(room, socket.id, state, partnerState, 'auto_phone');
       } else if (AUTO_FLAG_SOCIAL_RE.test(text)) {
         createAutoReport(room, socket.id, state, partnerState, 'auto_social');
+      } else {
+        // If this room already has an open auto-report, keep its transcript up to date
+        const existingOpen = reportedIncidents.find(
+          (r) => r.roomId === state.roomId && r.status === 'open'
+        );
+        if (existingOpen && existingOpen.messages.length < MAX_ROOM_BUFFER_MSGS) {
+          existingOpen.messages.push({
+            role: state.ip === existingOpen.reportedIp ? 'reported' : 'reporter',
+            text,
+            timestamp: now
+          });
+        }
       }
     }
 
