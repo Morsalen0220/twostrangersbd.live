@@ -390,12 +390,7 @@
     el.chatMenuDropdown.classList.add('hidden');
 
     if (el.sharedNativeAd) {
-      const targetMount =
-        screen === 'chat'
-          ? el.chatNativeAdMount
-          : screen === 'setup'
-            ? el.setupNativeAdMount
-            : el.homeNativeAdMount;
+      const targetMount = screen === 'setup' ? el.setupNativeAdMount : el.homeNativeAdMount;
       if (targetMount && el.sharedNativeAd.parentElement !== targetMount) {
         targetMount.appendChild(el.sharedNativeAd);
       }

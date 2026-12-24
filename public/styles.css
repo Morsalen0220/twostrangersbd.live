@@ -2025,8 +2025,8 @@ body {
    CLEAN AD PLACEMENT: Chat peek (Sponsored label only) & Mobile 2-ad cap
    ============================================================ */
 .chat-main-viewport {
-  height: calc(100dvh - 36px) !important;
-  min-height: calc(100dvh - 36px) !important;
+  height: 100dvh !important;
+  min-height: 100dvh !important;
 }
 
 .chat-ad-mount {
