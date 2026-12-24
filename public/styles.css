@@ -2019,3 +2019,34 @@ body {
   font-size: 0.74rem !important;
   line-height: 1.3 !important;
 }
+
+
+/* ============================================================
+   CLEAN AD PLACEMENT: Chat peek (Sponsored label only) & Mobile 2-ad cap
+   ============================================================ */
+.chat-main-viewport {
+  height: calc(100dvh - 36px) !important;
+  min-height: calc(100dvh - 36px) !important;
+}
+
+.chat-ad-mount {
+  margin-top: 6px !important;
+}
+
+@media (max-width: 640px) {
+  .landing-stage {
+    padding-top: 76px;
+  }
+
+  .hero-split-grid {
+    margin-top: 46px;
+  }
+
+  #homeNativeAdMount {
+    margin-top: 155px !important;
+  }
+
+  #setupNativeAdMount {
+    margin-top: 44px !important;
+  }
+}

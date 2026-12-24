@@ -173,7 +173,7 @@
   let lang = localStorage.getItem('tsbd_lang') || 'en';
   let theme = localStorage.getItem('tsbd_theme') || 'light';
   let soundEnabled = localStorage.getItem('tsbd_sound') !== 'false';
-  let ageVerified = sessionStorage.getItem('tsbd_age_ok') === 'true';
+  let ageVerified = sessionStorage.getItem('tsbd_age_ok') !== 'false';
 
   let selectedRegion = 'global';
   let interests = [];
