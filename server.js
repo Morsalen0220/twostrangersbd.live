@@ -79,6 +79,44 @@ const renderedIndexHtml = rawIndexHtml
   .replace('<!-- ADSENSE_HEAD -->', adsenseHeadSnippet)
   .replace('<!-- AD_SLOT_1 -->', adSlot1Snippet);
 
+const renderedChatHtml = renderedIndexHtml
+  .replace(
+    '<link rel="canonical" href="https://twostrangersbd.live/" />',
+    '<link rel="canonical" href="https://twostrangersbd.live/chat" />\n  <meta name="ownership-verification" content="sha256:b54adadfeab05b1af6d36a6f45ed5b3988074bd6c884dc93a4e372e8ed1b7f56" />'
+  )
+  .replace(
+    '<meta property="og:url" content="https://twostrangersbd.live/" />',
+    '<meta property="og:url" content="https://twostrangersbd.live/chat" />'
+  )
+  .replace(
+    /<title>Two Strangers BD Live: Free 1-on-1 Random Chat \(No Login\)<\/title>/,
+    '<title>Two Strangers BD Live Chat Room: Instant 1-on-1 Random Stranger Chat BD</title>'
+  )
+  .replace(
+    /<meta property="og:title" content="Two Strangers BD Live: Free 1-on-1 Random Chat \(No Login\)" \/>/,
+    '<meta property="og:title" content="Two Strangers BD Live Chat Room: Instant 1-on-1 Random Stranger Chat BD" />'
+  )
+  .replace(
+    /<meta name="twitter:title" content="Two Strangers BD Live: Free 1-on-1 Random Chat \(No Login\)" \/>/,
+    '<meta name="twitter:title" content="Two Strangers BD Live Chat Room: Instant 1-on-1 Random Stranger Chat BD" />'
+  )
+  .replace(
+    '<meta name="description" content="Talk to a random stranger 1-on-1 on Two Strangers BD Live. Free anonymous text chat for Bangladesh &amp; worldwide—instant matching, no signup, zero chat logs." />',
+    '<meta name="description" content="Join the Two Strangers BD Live chat room to talk 1-on-1 with random strangers in Bangladesh &amp; worldwide. 100% free anonymous text chat—no login, zero saved history." />'
+  )
+  .replace(
+    '<meta property="og:description" content="Talk to a random stranger 1-on-1 on Two Strangers BD Live. Free anonymous text chat for Bangladesh &amp; worldwide—instant matching, no signup, zero chat logs." />',
+    '<meta property="og:description" content="Join the Two Strangers BD Live chat room to talk 1-on-1 with random strangers in Bangladesh &amp; worldwide. 100% free anonymous text chat—no login, zero saved history." />'
+  )
+  .replace(
+    '<meta name="twitter:description" content="Talk to a random stranger 1-on-1 on Two Strangers BD Live. Free anonymous text chat for Bangladesh &amp; worldwide." />',
+    '<meta name="twitter:description" content="Join the Two Strangers BD Live chat room to talk 1-on-1 with random strangers in Bangladesh &amp; worldwide." />'
+  )
+  .replace(
+    /("@type":\s*"WebApplication",[\s\S]*?"url":\s*)"https:\/\/twostrangersbd\.live\/"/,
+    '$1"https://twostrangersbd.live/chat"'
+  );
+
 app.set('trust proxy', 1);
 app.use(express.json({ limit: '16kb' }));
 
@@ -207,6 +245,16 @@ app.use((_req, res, next) => {
 app.get('/', (_req, res) => {
   res.setHeader('Cache-Control', 'no-cache');
   res.type('text/html; charset=utf-8').send(renderedIndexHtml);
+});
+
+app.get(['/chat', '/chat/'], (req, res) => {
+  if (req.path !== '/chat') {
+    const qsIndex = req.originalUrl.indexOf('?');
+    const qs = qsIndex >= 0 ? req.originalUrl.slice(qsIndex) : '';
+    return res.redirect(301, `/chat${qs}`);
+  }
+  res.setHeader('Cache-Control', 'no-cache');
+  return res.type('text/html; charset=utf-8').send(renderedChatHtml);
 });
 
 app.get('/about', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'about.html')));
@@ -515,6 +563,7 @@ app.get('/sitemap.xml', (req, res) => {
   const lastmod = new Date().toISOString().split('T')[0];
   const pages = [
     { loc: '/', changefreq: 'daily', priority: '1.0' },
+    { loc: '/chat', changefreq: 'daily', priority: '1.0' },
     { loc: '/about', changefreq: 'monthly', priority: '0.7' },
     { loc: '/contact', changefreq: 'monthly', priority: '0.6' },
     { loc: '/guidelines', changefreq: 'monthly', priority: '0.6' },
