@@ -90,15 +90,15 @@ const renderedChatHtml = renderedIndexHtml
   )
   .replace(
     /<title>Two Strangers BD Live: Free 1-on-1 Random Chat \(No Login\)<\/title>/,
-    '<title>Two Strangers BD Live Chat Room: Instant 1-on-1 Random Stranger Chat BD</title>'
+    '<title>Two Strangers BD Live: Instant Stranger Chat</title>'
   )
   .replace(
     /<meta property="og:title" content="Two Strangers BD Live: Free 1-on-1 Random Chat \(No Login\)" \/>/,
-    '<meta property="og:title" content="Two Strangers BD Live Chat Room: Instant 1-on-1 Random Stranger Chat BD" />'
+    '<meta property="og:title" content="Two Strangers BD Live: Instant Stranger Chat" />'
   )
   .replace(
     /<meta name="twitter:title" content="Two Strangers BD Live: Free 1-on-1 Random Chat \(No Login\)" \/>/,
-    '<meta name="twitter:title" content="Two Strangers BD Live Chat Room: Instant 1-on-1 Random Stranger Chat BD" />'
+    '<meta name="twitter:title" content="Two Strangers BD Live: Instant Stranger Chat" />'
   )
   .replace(
     '<meta name="description" content="Talk to a random stranger 1-on-1 on Two Strangers BD Live. Free anonymous text chat for Bangladesh &amp; worldwide—instant matching, no signup, zero chat logs." />',
